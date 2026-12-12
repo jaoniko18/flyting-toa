@@ -1,0 +1,11 @@
+# Factorial experiment (D12) + fatigue sensitivity (D8) + history on/off (D18).
+load: [5, 15, 30]
+pool: [10, 30, 50]
+fatigue: [low, medium, high]
+seeds: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+methods: [adaptive, adaptive_no_fatigue, milp, first_available, fifo_fastest, severity_first]
+variants:
+  - {}                                 # default: beta_world 0.5, history on
+  - {beta_world: 0.0}                  # fatigue NOT predictive of latency
+  - {beta_world: 1.0}                  # strong fatigue effect
+  - {history: false}                   # D18: static rho profile

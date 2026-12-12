@@ -1,0 +1,17 @@
+# All values below are [synthetic] simulation assumptions (see reports/assumptions.md).
+window_s: 1800                 # emergencies arrive within a 30-minute window (D9)
+expiry_multiplier: 3.0         # an unserved request expires at onset + 3 x deadline
+severity_distribution: {critical: 0.15, high: 0.25, medium: 0.30, low: 0.20, unknown: 0.10}
+aircraft_families: {A320fam: 0.30, B737fam: 0.25, B777_787: 0.12, A330_350: 0.10, Ejet: 0.13, unknown: 0.10}
+duration_median_s: {critical: 900, high: 720, medium: 600, low: 420, unknown: 600}
+duration_sigma: 0.30
+captain_share: 0.5
+generalist_share: 0.25
+latency_median_s: 30.0         # log-normal assistance latency, PVT-like shape (D8)
+latency_sigma: 0.35
+latency_noise_sigma: 0.20      # per-assignment noise on the true latency
+latency_ref_s: 120.0           # rho = latency / latency_ref_s, clipped to [0, 1]
+beta_world: 0.5                # true fatigue effect in the simulated world (D8 sensitivity: 0 / 0.5 / 1.0)
+beta_model: 0.5                # fatigue effect the allocator assumes
+history: true                  # rho EMA update 7/8 rho + 1/8 rho_obs (D18 toggles this)
+weights: {w_t: 0.5, w_f: 0.3, w_w: 0.2}
