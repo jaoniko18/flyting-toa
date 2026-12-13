@@ -15,3 +15,5 @@ beta_world: 0.5                # true fatigue effect in the simulated world (D8 
 beta_model: 0.5                # fatigue effect the allocator assumes
 history: true                  # rho EMA update 7/8 rho + 1/8 rho_obs (D18 toggles this)
 weights: {w_t: 0.5, w_f: 0.3, w_w: 0.2}
+fatigue_source: synthetic       # synthetic | survey  (Brazil pilot survey, --data real)
+flight_source: synthetic        # synthetic | opensky (real 7700 flights, --data real)

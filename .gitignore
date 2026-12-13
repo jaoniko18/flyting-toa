@@ -6,3 +6,4 @@ data/raw/
 reports/results/runs/
 .DS_Store
 *.egg-info/
+data/processed/

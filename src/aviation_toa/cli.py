@@ -18,19 +18,26 @@ from .simulation.scenarios import generate_scenario, load_config
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 
 
-def cmd_demo(a):
+def config(a) -> dict:
     cfg = load_config(a.config)
+    if a.data == "real":
+        cfg.update(fatigue_source="survey", flight_source="opensky")
+    return cfg
+
+
+def cmd_demo(a):
+    cfg = config(a)
     sc = generate_scenario(a.load, a.pool, a.fatigue, a.seed, cfg)
     rows = [run_metrics(run(sc, m, cfg)) for m in ALLOCATORS]
     cols = ["method", "served", "expired_count", "deadline_met_rate", "critical_covered_before_deadline_rate",
             "priority_weighted_wait_s", "workload_cv", "constraint_violations", "allocation_compute_ms_mean"]
     pd.set_option("display.width", 200)
-    print(f"Scenario {sc.scenario_id}  [synthetic: severity, ratings, fatigue, deadlines, durations]")
+    print(f"Scenario {sc.scenario_id}  data={a.data}  [synthetic: severity, ratings, timing, deadlines, durations]")
     print(pd.DataFrame(rows)[cols].round(3).to_string(index=False))
 
 
 def cmd_experiment(a):
-    cfg = load_config(a.config)
+    cfg = config(a)
     with open(a.grid) as fh:
         grid = yaml.safe_load(fh)
     if a.quick:
@@ -47,18 +54,33 @@ def cmd_experiment(a):
     print(f"total constraint violations: {int(df['constraint_violations'].sum())}")
 
 
+def cmd_data(a):
+    from .data import download, real, weather
+    download.download_all()
+    for k, v in real.build_all().items():
+        print(f"{k:12s} {len(v):>7,d} rows")
+    if a.weather:
+        weather.download_weather()
+    print(f"weather      {len(weather.build_weather()):>7,d} rows")
+
+
 def main(argv=None):
     p = argparse.ArgumentParser(prog="aviation_toa")
     sub = p.add_subparsers(dest="cmd", required=True)
     d = sub.add_parser("demo", help="run every method on one synthetic scenario")
     d.add_argument("--config", default=str(ROOT / "configs/default.yaml"))
+    d.add_argument("--data", default="synthetic", choices=["synthetic", "real"])
     d.add_argument("--seed", type=int, default=42)
     d.add_argument("--load", type=int, default=30)
     d.add_argument("--pool", type=int, default=10)
     d.add_argument("--fatigue", default="high", choices=["low", "medium", "high"])
     d.set_defaults(func=cmd_demo)
+    g = sub.add_parser("data", help="download real data and build data/processed/ tables")
+    g.add_argument("--weather", action="store_true", help="also download METAR weather (slow, ~1 h)")
+    g.set_defaults(func=cmd_data)
     e = sub.add_parser("experiment", help="run the factorial grid")
     e.add_argument("--config", default=str(ROOT / "configs/default.yaml"))
+    e.add_argument("--data", default="synthetic", choices=["synthetic", "real"])
     e.add_argument("--grid", default=str(ROOT / "configs/experiment_grid.yaml"))
     e.add_argument("--out", default=str(ROOT / "reports/results/synthetic"))
     e.add_argument("--quick", action="store_true", help="2 seeds only (smoke test)")

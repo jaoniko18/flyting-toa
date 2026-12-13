@@ -34,7 +34,21 @@ Output: `reports/results/synthetic/` — `runs.csv` (every run), `summary.csv`, 
 A constraint checker (`evaluation/validate.py`) runs after every allocation event; violations
 are counted per run and invalid pairs are never applied.
 
+## Real data (Phase 2)
+```bash
+.venv/bin/python -m aviation_toa.cli data --weather     # download + build data/processed/ (~1 h for weather)
+.venv/bin/python -m aviation_toa.cli demo --data real   # real flights + real pilot fatigue
+```
+| source | used for | license |
+|---|---|---|
+| [OurAirports](https://ourairports.com/data/) airports + runways | diversion candidates, runway length | public domain |
+| [OpenSky 7700 emergencies](https://zenodo.org/record/3937483) (Zenodo 3937483), 832 flights 2018–2020 | real emergency flights: aircraft type, position and time of onset | OpenSky terms, non-profit research/education |
+| [Iowa Environmental Mesonet](https://mesonet.agron.iastate.edu/request/download.phtml) METAR archive | real weather at candidate airports at onset | free |
+| [Fatigue at Work survey](https://data.mendeley.com/datasets/x9v58kt7jt/1), 1,066 Brazilian airline pilots | operator fatigue distribution | CC BY 4.0 |
+
+Raw files live in `data/raw/` (not committed; `checksums.json` records SHA-256). Clean tables: `data/processed/`.
+
 ## Data provenance
-Phase 1 uses **synthetic** scenarios only: severity, operator ratings, fatigue, latency,
-deadlines and assistance durations are all simulation assumptions (`configs/default.yaml`).
-Real data (OurAirports, OpenSky 7700 flights) is added in Phase 2.
+Still **synthetic** with real data: severity class, operator ratings, latency, arrival timing inside the
+30-minute window, deadlines and assistance durations (`configs/default.yaml`). Each emergency and operator
+carries a provenance label (`observed` / `synthetic`).
