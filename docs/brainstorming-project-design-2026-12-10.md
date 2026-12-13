@@ -233,7 +233,7 @@ What the instructions add or change compared with the brief:
 ---
 
 ## Addendum 2 — 2026-12-13 (owner decisions)
-- **Solo work confirmed** with the lecturer.
+- ~~Solo work confirmed~~ **Correction (2026-12-13): the team is Nickolai Korgan and Shira Kahlon**, working together on one machine.
 - **Deadline:** ~2–3 days (≈ 2026-12-15/16).
 - **D13/D14 revised:** real weather and the Brazil pilot-fatigue survey are **required**, not stretch goals.
   - Weather: historical METAR reports from the Iowa Environmental Mesonet ASOS archive (free, per airport and time), used in the advisory's weather goal.

@@ -78,6 +78,12 @@ def cmd_figures(a):
         print(f.relative_to(ROOT))
 
 
+def cmd_animate(a):
+    from .evaluation.animations import make_all
+    for f in make_all(config(a), ROOT):
+        print(f.relative_to(ROOT))
+
+
 def main(argv=None):
     p = argparse.ArgumentParser(prog="aviation_toa")
     sub = p.add_subparsers(dest="cmd", required=True)
@@ -110,6 +116,10 @@ def main(argv=None):
     fg.add_argument("--config", default=str(ROOT / "configs/default.yaml"))
     fg.add_argument("--data", default="synthetic", choices=["synthetic", "real"])
     fg.set_defaults(func=cmd_figures)
+    an = sub.add_parser("animate", help="animated GIFs (allocation race, advisory along a real track)")
+    an.add_argument("--config", default=str(ROOT / "configs/default.yaml"))
+    an.add_argument("--data", default="synthetic", choices=["synthetic", "real"])
+    an.set_defaults(func=cmd_animate)
     a = p.parse_args(argv)
     a.func(a)
 

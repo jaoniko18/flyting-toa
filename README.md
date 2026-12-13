@@ -1,6 +1,6 @@
 # Flying TOA — Adaptive Aircraft-Emergency Operator Allocation + TOA-Inspired Advisory
 
-Course project, Software Engineering (7030910), semester A. Author: Nick (single-author project).
+Course project, Software Engineering (7030910), semester A. Authors: Nickolai Korgan, Shira Kahlon.
 Based on Trabelsi et al., IUI 2023 (TOA). **Simulation only — not an operational aviation tool.**
 
 ## Install
@@ -39,6 +39,8 @@ are counted per run and invalid pairs are never applied.
 .venv/bin/python -m aviation_toa.cli data --weather     # download + build data/processed/ (~1 h for weather)
 .venv/bin/python -m aviation_toa.cli demo --data real   # real flights + real pilot fatigue
 .venv/bin/python -m aviation_toa.cli advise             # TOA-inspired landing advisory on all 832 flights
+.venv/bin/python -m aviation_toa.cli figures            # charts + visual demo -> reports/figures/
+.venv/bin/python -m aviation_toa.cli animate            # animated GIFs: allocation race, advisory along a real track
 ```
 Advisory output: `reports/results/advisory/` — `per_flight.csv` (every flight: options, exclusions, goal scores,
 recommendation, nearest-airport baseline, switches with/without hysteresis), `summary.json`.
