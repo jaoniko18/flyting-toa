@@ -1,0 +1,161 @@
+{
+  "config": {
+    "window_s": 1800,
+    "expiry_multiplier": 3.0,
+    "severity_distribution": {
+      "critical": 0.15,
+      "high": 0.25,
+      "medium": 0.3,
+      "low": 0.2,
+      "unknown": 0.1
+    },
+    "aircraft_families": {
+      "A320fam": 0.3,
+      "B737fam": 0.25,
+      "B777_787": 0.12,
+      "A330_350": 0.1,
+      "Ejet": 0.13,
+      "unknown": 0.1
+    },
+    "duration_median_s": {
+      "critical": 900,
+      "high": 720,
+      "medium": 600,
+      "low": 420,
+      "unknown": 600
+    },
+    "duration_sigma": 0.3,
+    "captain_share": 0.5,
+    "generalist_share": 0.25,
+    "latency_median_s": 30.0,
+    "latency_sigma": 0.35,
+    "latency_noise_sigma": 0.2,
+    "latency_ref_s": 120.0,
+    "beta_world": 0.5,
+    "beta_model": 0.5,
+    "history": true,
+    "weights": {
+      "w_t": 0.5,
+      "w_f": 0.3,
+      "w_w": 0.2
+    },
+    "fatigue_source": "survey",
+    "flight_source": "opensky",
+    "advisory": {
+      "radius_km": 300,
+      "speed_km_per_min": 7.0,
+      "approach_overhead_min": 5.0,
+      "time_limit_min": {
+        "critical": 30,
+        "high": 45,
+        "medium": 90,
+        "low": 180,
+        "unknown": 90
+      },
+      "min_runway_ft": {
+        "A320fam": 6000,
+        "B737fam": 6500,
+        "B777_787": 8000,
+        "A330_350": 7500,
+        "Ejet": 5000,
+        "unknown": 7000
+      },
+      "weights": {
+        "critical": {
+          "time": 0.45,
+          "runway": 0.2,
+          "weather": 0.15,
+          "data": 0.1,
+          "load": 0.1,
+          "continuity": 0.0
+        },
+        "high": {
+          "time": 0.4,
+          "runway": 0.2,
+          "weather": 0.15,
+          "data": 0.1,
+          "load": 0.1,
+          "continuity": 0.05
+        },
+        "medium": {
+          "time": 0.3,
+          "runway": 0.15,
+          "weather": 0.15,
+          "data": 0.1,
+          "load": 0.1,
+          "continuity": 0.2
+        },
+        "unknown": {
+          "time": 0.3,
+          "runway": 0.15,
+          "weather": 0.15,
+          "data": 0.1,
+          "load": 0.1,
+          "continuity": 0.2
+        },
+        "low": {
+          "time": 0.2,
+          "runway": 0.15,
+          "weather": 0.15,
+          "data": 0.1,
+          "load": 0.1,
+          "continuity": 0.3
+        }
+      },
+      "hysteresis": 0.1,
+      "step_s": 60,
+      "max_steps": 30
+    }
+  },
+  "grid": {
+    "load": [
+      5,
+      15,
+      30
+    ],
+    "pool": [
+      10,
+      30,
+      50
+    ],
+    "fatigue": [
+      "low",
+      "medium",
+      "high"
+    ],
+    "seeds": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9
+    ],
+    "methods": [
+      "adaptive",
+      "adaptive_no_fatigue",
+      "milp",
+      "first_available",
+      "fifo_fastest",
+      "severity_first"
+    ],
+    "variants": [
+      {},
+      {
+        "beta_world": 0.0
+      },
+      {
+        "beta_world": 1.0
+      },
+      {
+        "history": false
+      }
+    ]
+  },
+  "runs": 6480,
+  "seconds": 17.8
+}

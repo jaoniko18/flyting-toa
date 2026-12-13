@@ -72,6 +72,12 @@ def cmd_advise(a):
     print(json.dumps(json.loads((pathlib.Path(a.out) / "summary.json").read_text()), indent=2))
 
 
+def cmd_figures(a):
+    from .evaluation.figures import make_all
+    for f in make_all(config(a), ROOT):
+        print(f.relative_to(ROOT))
+
+
 def main(argv=None):
     p = argparse.ArgumentParser(prog="aviation_toa")
     sub = p.add_subparsers(dest="cmd", required=True)
@@ -100,6 +106,10 @@ def main(argv=None):
     v.add_argument("--out", default=str(ROOT / "reports/results/advisory"))
     v.add_argument("--no-replay", action="store_true", help="onset only, skip the minute-by-minute replay")
     v.set_defaults(func=cmd_advise)
+    fg = sub.add_parser("figures", help="charts + visual demo (timeline, map) into reports/figures/")
+    fg.add_argument("--config", default=str(ROOT / "configs/default.yaml"))
+    fg.add_argument("--data", default="synthetic", choices=["synthetic", "real"])
+    fg.set_defaults(func=cmd_figures)
     a = p.parse_args(argv)
     a.func(a)
 
