@@ -1,0 +1,30 @@
+{
+  "flights": 832,
+  "recommendation_kind": {
+    "divert": 586,
+    "continue": 229,
+    "no_recommendation": 17
+  },
+  "abstention_rate": 0.020432692307692308,
+  "abstention_by_severity": {
+    "critical": 0.06363636363636363,
+    "high": 0.0196078431372549,
+    "low": 0.016304347826086956,
+    "medium": 0.012145748987854251,
+    "unknown": 0.0
+  },
+  "mean_options": 15.62139423076923,
+  "mean_excluded_runway": 3.5,
+  "mean_excluded_far": 1.8810096153846154,
+  "same_as_nearest_baseline": 0.38822115384615385,
+  "rho_changes_advice_fast_vs_slow": 0.09254807692307693,
+  "compute_ms_mean": 1.852355769230769,
+  "descriptive_only": {
+    "advisory_matches_observed_landing": 0.3448844884488449,
+    "baseline_matches_observed_landing": 0.09900990099009901,
+    "n_with_observed_landing": 606
+  },
+  "mean_switches_without_hysteresis": 1.3725961538461537,
+  "mean_switches_with_hysteresis": 0.8269230769230769,
+  "mean_replay_steps": 24.33533653846154
+}

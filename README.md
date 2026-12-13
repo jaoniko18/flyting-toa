@@ -38,7 +38,12 @@ are counted per run and invalid pairs are never applied.
 ```bash
 .venv/bin/python -m aviation_toa.cli data --weather     # download + build data/processed/ (~1 h for weather)
 .venv/bin/python -m aviation_toa.cli demo --data real   # real flights + real pilot fatigue
+.venv/bin/python -m aviation_toa.cli advise             # TOA-inspired landing advisory on all 832 flights
 ```
+Advisory output: `reports/results/advisory/` — `per_flight.csv` (every flight: options, exclusions, goal scores,
+recommendation, nearest-airport baseline, switches with/without hysteresis), `summary.json`.
+Every recommendation is marked `simulation_only`; agreement with the real landing airport is descriptive only.
+Code guide (how the code works and why): `docs/Flying_TOA_Code_Guide.pdf`.
 | source | used for | license |
 |---|---|---|
 | [OurAirports](https://ourairports.com/data/) airports + runways | diversion candidates, runway length | public domain |

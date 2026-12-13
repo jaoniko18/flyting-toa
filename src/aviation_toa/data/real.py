@@ -44,6 +44,7 @@ def haversine_km(lat1, lon1, lat2, lon2):
 def build_airports() -> pd.DataFrame:
     ap = pd.read_csv(RAW / "airports.csv", low_memory=False)
     ap = ap[ap["type"].isin(["large_airport", "medium_airport"])]
+    ap = ap[ap["scheduled_service"] == "yes"]  # passenger airports: 98% of observed 7700 landings, no military bases
     ap = ap[ap["ident"].str.fullmatch(r"[A-Z]{4}", na=False)]  # real ICAO codes only (METAR needs them)
     rw = pd.read_csv(RAW / "runways.csv", low_memory=False)
     rw = rw[rw["closed"] == 0].groupby("airport_ident")["length_ft"].max().rename("longest_runway_ft")

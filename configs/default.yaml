@@ -17,3 +17,20 @@ history: true                  # rho EMA update 7/8 rho + 1/8 rho_obs (D18 toggl
 weights: {w_t: 0.5, w_f: 0.3, w_w: 0.2}
 fatigue_source: synthetic       # synthetic | survey  (Brazil pilot survey, --data real)
 flight_source: synthetic        # synthetic | opensky (real 7700 flights, --data real)
+advisory:                      # Algorithm B, TOA-inspired (D10). All numbers are [synthetic] assumptions.
+  radius_km: 300
+  speed_km_per_min: 7.0        # ~380 kt average to the airport
+  approach_overhead_min: 5.0   # descent + approach, added to every option
+  time_limit_min: {critical: 30, high: 45, medium: 90, low: 180, unknown: 90}   # lambda filter
+  min_runway_ft: {A320fam: 6000, B737fam: 6500, B777_787: 8000, A330_350: 7500, Ejet: 5000, unknown: 7000}
+  # Goal weights per severity (like the paper's per-situation weight sets). 'continuity' = stay on the
+  # flight plan (avoid the cost of a diversion): worth nothing when critical, a lot when low.
+  weights:
+    critical: {time: 0.45, runway: 0.20, weather: 0.15, data: 0.10, load: 0.10, continuity: 0.00}
+    high:     {time: 0.40, runway: 0.20, weather: 0.15, data: 0.10, load: 0.10, continuity: 0.05}
+    medium:   {time: 0.30, runway: 0.15, weather: 0.15, data: 0.10, load: 0.10, continuity: 0.20}
+    unknown:  {time: 0.30, runway: 0.15, weather: 0.15, data: 0.10, load: 0.10, continuity: 0.20}
+    low:      {time: 0.20, runway: 0.15, weather: 0.15, data: 0.10, load: 0.10, continuity: 0.30}
+  hysteresis: 0.10             # switch only if the new best beats the current one by this margin
+  step_s: 60                   # re-evaluate every simulated minute along the real track
+  max_steps: 30

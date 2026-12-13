@@ -32,8 +32,8 @@ def _query(stations: list[str], t0, t1) -> str:
     return URL + "?" + "&".join(q)
 
 
-def fetch_flight(fid: str, stations: list[str], onset, pause_s: float = 3.0) -> str:
-    path = CACHE / f"{fid}.csv"
+def fetch_flight(fid: str, stations: list[str], onset, part: int = 1, pause_s: float = 3.0) -> str:
+    path = CACHE / (f"{fid}.csv" if part == 1 else f"{fid}__{part}.csv")
     if path.exists():
         return path.read_text()
     url = _query(stations, onset - timedelta(hours=2), onset + timedelta(minutes=30))
@@ -52,15 +52,29 @@ def fetch_flight(fid: str, stations: list[str], onset, pause_s: float = 3.0) -> 
     raise RuntimeError(f"weather fetch failed for {fid}: {text[:80]}")
 
 
+def _cached_idents(fid: str) -> set[str]:
+    got = set()
+    for path in CACHE.glob(f"{fid}*.csv"):
+        got |= {line.split(",")[-1].split()[0] for line in path.read_text().splitlines()[1:] if line.strip()}
+    return got
+
+
 def download_weather() -> None:
+    """Part 1: nearest airports + destination. Part 2 tops up nearest airports still without a report
+    (needed after restricting candidates to passenger airports). Both parts are cached and resumable."""
     CACHE.mkdir(parents=True, exist_ok=True)
     em, cand = load("emergencies"), load("candidates")
     for k, e in enumerate(em.itertuples(), 1):
         st = cand.loc[cand["flight_id"] == e.flight_id, "ident"].head(N_NEAREST).tolist()
         if isinstance(e.destination, str) and len(e.destination) == 4 and e.destination not in st:
             st.append(e.destination)
-        if st:
+        if not st:
+            continue
+        if not (CACHE / f"{e.flight_id}.csv").exists():
             fetch_flight(e.flight_id, st, e.onset_utc)
+        missing = sorted(set(st) - _cached_idents(e.flight_id))
+        if missing:
+            fetch_flight(e.flight_id, missing, e.onset_utc, part=2)
         if k % 25 == 0:
             print(f"{k}/{len(em)} flights", flush=True)
 
@@ -77,7 +91,7 @@ def build_weather() -> pd.DataFrame:
     em = load("emergencies").set_index("flight_id")
     rows = []
     for path in sorted(CACHE.glob("*.csv")):
-        fid = path.stem
+        fid = path.stem.split("__")[0]
         w = pd.read_csv(path, na_values="M", keep_default_na=False)
         if w.empty or fid not in em.index:
             continue
@@ -92,7 +106,7 @@ def build_weather() -> pd.DataFrame:
                          "age_min": round((onset - r["valid"]).total_seconds() / 60, 1),
                          "visibility_mi": r["vsby"], "ceiling_ft": ceiling_ft(r),
                          "wind_kt": r["sknt"], "gust_kt": r["gust"], "wxcodes": r["wxcodes"], "metar": r["metar"]})
-    df = pd.DataFrame(rows)
+    df = pd.DataFrame(rows).drop_duplicates(["flight_id", "ident"])
     df.to_csv(OUT / "weather.csv", index=False)
     return df
 
