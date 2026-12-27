@@ -8,7 +8,7 @@ Paper structure kept (Trabelsi et al., IUI 2023):
   argmax    sum(w * mu); nothing left -> NO_RECOMMENDATION
   rho       the operator's personal reaction parameter adds coordination time and lowers the load score
   A_w queue hysteresis: switch only if the new best beats the current one by `hysteresis`
-Baseline: nearest airport that passes the runway rule.
+Baseline: nearest airport that passes the runway rule; the planned destination counts too (CONTINUE).
 """
 from __future__ import annotations
 
@@ -94,9 +94,10 @@ def advise(opts: pd.DataFrame, family: str, severity: str, rho: float, cfg: dict
 
 
 def nearest_feasible(opts: pd.DataFrame, family: str, cfg: dict) -> str:
-    """Baseline: nearest airport whose runway is known and long enough (no weather, no severity)."""
+    """Baseline: nearest airport whose runway is known and long enough (no weather, no severity).
+    The planned destination competes like any other airport; if it is the nearest -> CONTINUE."""
     rmin = cfg["advisory"]["min_runway_ft"][family]
-    ok = opts[(opts["option"] != "CONTINUE") & (opts["longest_runway_ft"] >= rmin)]
+    ok = opts[opts["longest_runway_ft"] >= rmin]
     return ok.sort_values("distance_km")["option"].iat[0] if len(ok) else NO_REC
 
 

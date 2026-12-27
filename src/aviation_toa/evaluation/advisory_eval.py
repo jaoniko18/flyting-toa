@@ -65,6 +65,8 @@ def summarise(df: pd.DataFrame) -> dict:
     kind = df["recommendation"].map(lambda r: "no_recommendation" if r == NO_REC else r.split(":")[0].lower())
     landed = df["observed_landing"].notna()
     div_ap = df["recommendation"].str.removeprefix("DIVERT:")
+    # airport the baseline chose: CONTINUE means the planned destination
+    base_ap = df["baseline"].str.removeprefix("DIVERT:").where(df["baseline"] != "CONTINUE", df["observed_destination"])
     s = {
         "flights": len(df),
         "recommendation_kind": kind.value_counts().to_dict(),
@@ -79,8 +81,9 @@ def summarise(df: pd.DataFrame) -> dict:
         "descriptive_only": {
             "advisory_matches_observed_landing": float((div_ap[landed].where(kind[landed] == "divert",
                                                        df["observed_destination"][landed]) == df["observed_landing"][landed]).mean()),
-            "baseline_matches_observed_landing": float((df["baseline"].str.removeprefix("DIVERT:")[landed]
-                                                        == df["observed_landing"][landed]).mean()),
+            "baseline_matches_observed_landing": float((base_ap[landed] == df["observed_landing"][landed]).mean()),
+            "always_continue_matches_observed_landing": float((df["observed_destination"][landed]
+                                                               == df["observed_landing"][landed]).mean()),
             "n_with_observed_landing": int(landed.sum()),
         },
     }

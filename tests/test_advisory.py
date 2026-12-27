@@ -3,6 +3,7 @@ import pandas as pd
 import pytest
 
 from aviation_toa.advisory import NO_REC, advise, nearest_feasible, options, replay, switches, weather_level
+from aviation_toa.evaluation.advisory_eval import summarise
 
 # Tiny world on the equator: 1 degree of longitude ~ 111 km.
 AIRPORTS = pd.DataFrame({
@@ -74,7 +75,25 @@ def test_slow_operator_rho_adds_time_and_load():
 def test_baseline_is_nearest_with_long_enough_runway():
     assert nearest_feasible(opts(), "A320fam", CFG) == "DIVERT:BBBB"
     assert nearest_feasible(opts(), "B777_787", CFG) == "DIVERT:BBBB"
-    assert nearest_feasible(opts(lon=-5.0), "A320fam", CFG) == NO_REC
+    assert nearest_feasible(opts(lon=-5.0), "A320fam", CFG) == "CONTINUE"   # only the destination is possible
+
+
+def test_baseline_can_choose_the_destination():
+    assert nearest_feasible(opts(lon=9.9), "A320fam", CFG) == "CONTINUE"    # destination DDDD is ~11 km away
+    no_dest = options(0.0, -5.0, 30000, {"destination": None}, AIRPORTS, wx(), CFG)
+    assert nearest_feasible(no_dest, "A320fam", CFG) == NO_REC              # nothing nearby, destination unknown
+
+
+def test_summary_counts_baseline_continue_as_landing_at_destination():
+    df = pd.DataFrame({
+        "baseline": ["CONTINUE", "CONTINUE", "DIVERT:BBBB", "DIVERT:BBBB"],
+        "observed_destination": ["DDDD", "DDDD", "DDDD", None],
+        "observed_landing": ["DDDD", "CCCC", "BBBB", "CCCC"],
+        "recommendation": "DIVERT:AAAA", "severity": "high", "rec_fast": "x", "rec_slow": "x",
+        "n_options": 1, "excl_runway": 0, "excl_far": 0, "compute_ms": 1.0})
+    d = summarise(df)["descriptive_only"]
+    assert d["baseline_matches_observed_landing"] == 0.5           # flights 1 and 3
+    assert d["always_continue_matches_observed_landing"] == 0.25   # flight 1 only
 
 
 def test_switches_counter():
