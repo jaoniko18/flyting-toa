@@ -60,8 +60,6 @@ A constraint checker (`evaluation/validate.py`) runs after every allocation even
 are counted per run and invalid pairs are never applied.
 
 ## Real data sources
-Code guide (how the code works and why): `docs/Flying_TOA_Code_Guide.pdf`.
-
 | source | used for | license |
 |---|---|---|
 | [OurAirports](https://ourairports.com/data/) airports + runways | diversion candidates, runway length | public domain |
