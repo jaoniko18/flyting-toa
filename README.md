@@ -29,7 +29,7 @@ The data is not in the repository (OpenSky license). Choose one:
 ## Reproduce the experiments
 ```bash
 .venv/bin/python -m pytest -q                       # all tests
-.venv/bin/python -m aviation_toa.cli experiment     # part A, real data: 27 configs x 10 seeds x 6 methods x 4 variants
+.venv/bin/python -m aviation_toa.cli experiment     # part A, real data: 27 configs x 10 seeds x 5 methods
 .venv/bin/python -m aviation_toa.cli advise         # part B: 832 real flights x 10 severity draws (~40 min; ~3 GB of memory)
 .venv/bin/python -m aviation_toa.cli figures        # charts + visual demo -> reports/figures/
 .venv/bin/python -m aviation_toa.cli animate        # animated GIFs: allocation race, advisory along a real track
@@ -37,8 +37,8 @@ The data is not in the repository (OpenSky license). Choose one:
 `advise --no-replay` skips the minute-by-minute replay and takes a few minutes.
 
 ### Part A output: `reports/results/real/`
-`runs.csv` (every run), `summary.csv`, `summary_by_load.csv`,
-`paired_tests.csv` (Wilcoxon, paired on identical scenarios), `meta.json` (config + grid used).
+`runs.csv` (every run), `summary.csv` and `summary_by_load.csv` (mean and standard deviation per method),
+`meta.json` (config + grid used).
 
 ### Part B output: `reports/results/advisory/`
 `per_flight.csv` (one row per flight and seed: options, exclusions, goal scores, recommendation, nearest-airport
@@ -51,7 +51,6 @@ Every recommendation is marked `simulation_only`; agreement with the real landin
 |---|---|
 | `adaptive` | global min-cost matching (`scipy.optimize.linear_sum_assignment`) with dummy "unassigned" columns; lexicographic: coverage > severity > cost (time, fatigue, workload) |
 | `milp` | the same objective solved as a MILP (`scipy.optimize.milp`, HiGHS) — independent correctness check + runtime comparison |
-| `adaptive_no_fatigue` | ablation: no fatigue term, latency prior ignores fatigue |
 | `first_available` | arrival order, first eligible operator by ID |
 | `fifo_fastest` | oldest request first, eligible operator with lowest expected latency |
 | `severity_first` | highest severity first, then fastest eligible operator |

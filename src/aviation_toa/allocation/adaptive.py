@@ -1,8 +1,6 @@
 """Algorithm A: global min-cost matching with dummy 'unassigned' columns (decision D2)."""
 from __future__ import annotations
 
-from dataclasses import replace
-
 import numpy as np
 from scipy.optimize import linear_sum_assignment
 
@@ -29,12 +27,3 @@ def adaptive(waiting, free_ops, ctx: AllocContext) -> list[tuple[str, str]]:
         if j < n_o and elig[i, j]:
             out.append((waiting[i].emergency_id, free_ops[j].operator_id))
     return out
-
-
-def adaptive_no_fatigue(waiting, free_ops, ctx: AllocContext) -> list[tuple[str, str]]:
-    """Ablation (D5): fatigue weight 0 and rho prior without fatigue.
-
-    The engine gives this method rho values built without fatigue (see simulation.engine);
-    here we also drop the fatigue term from the cost."""
-    w = ctx.weights
-    return adaptive(waiting, free_ops, replace(ctx, weights=replace(w, w_f=0.0)))

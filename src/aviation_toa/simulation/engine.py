@@ -11,7 +11,7 @@ import numpy as np
 from ..allocation import ALLOCATORS
 from ..allocation.scoring import AllocContext, Weights
 from ..evaluation.validate import validate_solution
-from ..profiles import rho_from_latency, rho_prior
+from ..profiles import rho_from_latency
 from .scenarios import Scenario
 
 RELEASE, ARRIVAL, EXPIRY = 0, 1, 2  # processing order at equal timestamps
@@ -36,9 +36,6 @@ def run(scenario: Scenario, method: str, cfg: dict) -> RunResult:
     allocate = ALLOCATORS[method]
     weights = Weights(**cfg["weights"])
     history = bool(cfg.get("history", True))
-    if method == "adaptive_no_fatigue":  # ablation: allocator does not model fatigue at all
-        for o in sc.operators:
-            o.rho = o.rho_prior = rho_prior(o.fatigue_score, cfg, use_fatigue=False)
     ems = {e.emergency_id: e for e in sc.emergencies}
     ops = {o.operator_id: o for o in sc.operators}
     noise = {o.operator_id: np.random.default_rng([sc.seed, 7919, k]) for k, o in enumerate(sc.operators)}

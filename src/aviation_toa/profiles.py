@@ -14,11 +14,10 @@ def rho_from_latency(latency_s: float, latency_ref_s: float) -> float:
     return float(np.clip(latency_s / latency_ref_s, 0.0, 1.0))
 
 
-def rho_prior(fatigue: float, cfg: dict, use_fatigue: bool = True) -> float:
+def rho_prior(fatigue: float, cfg: dict) -> float:
     """What an allocator may know before any history: population median latency, scaled by the
     modelled fatigue effect (beta_model). The operator's own base latency is hidden."""
-    beta = cfg["beta_model"] if use_fatigue else 0.0
-    return rho_from_latency(cfg["latency_median_s"] * (1.0 + beta * fatigue), cfg["latency_ref_s"])
+    return rho_from_latency(cfg["latency_median_s"] * (1.0 + cfg["beta_model"] * fatigue), cfg["latency_ref_s"])
 
 
 def survey_fatigue_groups() -> dict[str, np.ndarray]:

@@ -18,10 +18,9 @@ from ..simulation.scenarios import generate_scenario  # noqa: E402
 
 # Fixed colour per method (validated categorical palette, fixed order, never cycled).
 COLOR = {"adaptive": "#257de0", "fifo_fastest": "#f47230", "severity_first": "#00b894",
-         "first_available": "#f2a600", "adaptive_no_fatigue": "#ee7fac"}
+         "first_available": "#f2a600"}
 LABEL = {"adaptive": "Ours (global matching)", "fifo_fastest": "First come, fastest helper",
-         "severity_first": "Most urgent first", "first_available": "First available",
-         "adaptive_no_fatigue": "Ours, ignoring fatigue"}
+         "severity_first": "Most urgent first", "first_available": "First available"}
 METHODS = list(COLOR)  # milp is identical to adaptive (checked), so it is not drawn
 INK, INK2, GRID, BEFORE = "#191919", "#666666", "#e6e6e6", "#b5b5b5"
 
@@ -81,7 +80,7 @@ def fig_load_curve(summary_by_load: pd.DataFrame, out: Path, tag: str):
     ax.yaxis.grid(True, color=GRID, lw=0.8)
     ax.legend(frameon=False, fontsize=8.5)
     ax.set_title(f"More emergencies, more planes left unserved ({tag} data)", loc="left")
-    return _save(fig, out, f"load_curve_{tag}.png", "Lower is better. Mean over pools 10/30/50, 3 fatigue levels, 10 seeds. Ours, ours-without-fatigue and most-urgent-first overlap.")
+    return _save(fig, out, f"load_curve_{tag}.png", "Lower is better. Mean over pools 10/30/50, 3 fatigue levels, 10 seeds. Ours and most-urgent-first overlap.")
 
 
 def _advisory_onset(cfg, sev_seed=0):

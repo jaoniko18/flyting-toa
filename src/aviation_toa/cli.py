@@ -10,7 +10,7 @@ import pandas as pd
 import yaml
 
 from .allocation import ALLOCATORS
-from .evaluation.experiments import paired_tests, run_grid, summarise
+from .evaluation.experiments import run_grid, summarise
 from .evaluation.metrics import run_metrics
 from .simulation.engine import run
 from .simulation.scenarios import generate_scenario, load_config
@@ -47,10 +47,9 @@ def cmd_experiment(a):
     df = run_grid(cfg, grid, out)
     summarise(df).to_csv(out / "summary.csv", index=False)
     summarise(df, by=("variant", "load", "method")).to_csv(out / "summary_by_load.csv", index=False)
-    paired_tests(df).to_csv(out / "paired_tests.csv", index=False)
     (out / "meta.json").write_text(json.dumps({"config": cfg, "grid": grid, "runs": len(df),
                                                "seconds": round(time.time() - t0, 1)}, indent=2))
-    print(f"{len(df)} runs in {time.time() - t0:.1f}s -> {out}/ (runs.csv, summary.csv, paired_tests.csv)")
+    print(f"{len(df)} runs in {time.time() - t0:.1f}s -> {out}/ (runs.csv, summary.csv, summary_by_load.csv, meta.json)")
     print(f"total constraint violations: {int(df['constraint_violations'].sum())}")
 
 
