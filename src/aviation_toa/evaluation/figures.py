@@ -240,11 +240,10 @@ def make_all(cfg: dict, root: Path) -> list[Path]:
     out = root / "reports" / "figures"
     out.mkdir(parents=True, exist_ok=True)
     made = []
-    for tag in ("synthetic", "real"):
-        p = root / "reports" / "results" / tag / "summary_by_load.csv"
-        if p.exists():
-            s = pd.read_csv(p)
-            made += [fig_methods(s, out, tag), fig_load_curve(s, out, tag)]
+    p = root / "reports" / "results" / "real" / "summary_by_load.csv"
+    if p.exists():
+        s = pd.read_csv(p)
+        made += [fig_methods(s, out, "real"), fig_load_curve(s, out, "real")]
     pf = root / "reports" / "results" / "advisory" / "per_flight.csv"
     if pf.exists():
         made.append(fig_hysteresis(pd.read_csv(pf), out))
