@@ -137,25 +137,12 @@
     ],
     "methods": [
       "adaptive",
-      "adaptive_no_fatigue",
       "milp",
       "first_available",
       "fifo_fastest",
       "severity_first"
-    ],
-    "variants": [
-      {},
-      {
-        "beta_world": 0.0
-      },
-      {
-        "beta_world": 1.0
-      },
-      {
-        "history": false
-      }
     ]
   },
-  "runs": 6480,
-  "seconds": 17.8
+  "runs": 1350,
+  "seconds": 29.5
 }

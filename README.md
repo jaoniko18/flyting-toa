@@ -40,11 +40,32 @@ The data is not in the repository (OpenSky license). Choose one:
 `runs.csv` (every run), `summary.csv` and `summary_by_load.csv` (mean and standard deviation per method),
 `meta.json` (config + grid used).
 
+Expected result at heavy load (30 emergencies, mean of 90 runs per method):
+
+| method | critical planes helped in time | planes that ran out of time, per run | workload unevenness (CV) |
+|---|---|---|---|
+| `adaptive` (ours) | 87.0% | 0.84 | 0.72 |
+| `severity_first` | 85.2% | 0.84 | 0.97 |
+| `fifo_fastest` | 80.6% | 1.30 | 0.96 |
+| `first_available` | 80.1% | 1.31 | 1.04 |
+
+`milp` reached the same cost as `adaptive` in every decision we compared (3,520); when several experts are equally good it may pick another one.
+
 ### Part B output: `reports/results/advisory/`
 `per_flight.csv` (one row per flight and seed: options, exclusions, goal scores, recommendation, nearest-airport
 baseline, switches with/without hysteresis), `summary.json` (mean and standard deviation over the 10 draws, and each
 draw's own results), `meta.json` (settings and seeds).
 Every recommendation is marked `simulation_only`; agreement with the real landing airport is descriptive only.
+
+Expected result (606 flights with a known landing airport, mean ± standard deviation over 10 draws):
+
+| rule | same airport as the real landing |
+|---|---|
+| our advisory | 199.6 ± 5.9 (32.9%) |
+| nearest airport | 92 (15.2%) |
+| always continue to the destination | 294 (48.5%) |
+
+Advice changes per flight during the replay: 1.37 ± 0.04 without hysteresis, 0.85 ± 0.03 with it.
 
 ## Methods (Algorithm A)
 | name | description |

@@ -1,30 +1,434 @@
 {
-  "flights": 832,
-  "recommendation_kind": {
-    "divert": 586,
-    "continue": 229,
-    "no_recommendation": 17
+  "seeds": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+  ],
+  "results": {
+    "flights": {
+      "mean": 832.0,
+      "std": 0.0
+    },
+    "abstention_rate": {
+      "mean": 0.022235576923076927,
+      "std": 0.0023532331980109637
+    },
+    "mean_options": {
+      "mean": 15.62139423076923,
+      "std": 0.0
+    },
+    "mean_excluded_runway": {
+      "mean": 3.5,
+      "std": 0.0
+    },
+    "mean_excluded_far": {
+      "mean": 2.001442307692307,
+      "std": 0.08226283262602134
+    },
+    "same_as_nearest_baseline": {
+      "mean": 0.4275240384615385,
+      "std": 0.008741873339407784
+    },
+    "rho_changes_advice_fast_vs_slow": {
+      "mean": 0.09447115384615384,
+      "std": 0.007126456793063833
+    },
+    "compute_ms_mean": {
+      "mean": 16.499141826923076,
+      "std": 1.102394926062852
+    },
+    "mean_switches_without_hysteresis": {
+      "mean": 1.3688701923076925,
+      "std": 0.04067029380922804
+    },
+    "mean_switches_with_hysteresis": {
+      "mean": 0.8514423076923077,
+      "std": 0.02624856176204588
+    },
+    "mean_replay_steps": {
+      "mean": 24.33533653846154,
+      "std": 0.0
+    },
+    "recommendation_kind.divert": {
+      "mean": 591.3,
+      "std": 9.718824803213378
+    },
+    "recommendation_kind.continue": {
+      "mean": 222.2,
+      "std": 9.319036669336828
+    },
+    "recommendation_kind.no_recommendation": {
+      "mean": 18.5,
+      "std": 1.9578900207451218
+    },
+    "abstention_by_severity.critical": {
+      "mean": 0.06987599183991133,
+      "std": 0.018105748923812406
+    },
+    "abstention_by_severity.high": {
+      "mean": 0.020503556261783122,
+      "std": 0.004921874822949277
+    },
+    "abstention_by_severity.low": {
+      "mean": 0.009077706321796138,
+      "std": 0.005248168704627778
+    },
+    "abstention_by_severity.medium": {
+      "mean": 0.012865751476714492,
+      "std": 0.004911739226569236
+    },
+    "abstention_by_severity.unknown": {
+      "mean": 0.010501618259099798,
+      "std": 0.01664259386951546
+    },
+    "descriptive_only.advisory_matches_observed_landing": {
+      "mean": 0.3293729372937294,
+      "std": 0.009784178303348367
+    },
+    "descriptive_only.baseline_matches_observed_landing": {
+      "mean": 0.15181518151815182,
+      "std": 0.0
+    },
+    "descriptive_only.always_continue_matches_observed_landing": {
+      "mean": 0.485148514851485,
+      "std": 1.1702778228589004e-16
+    },
+    "descriptive_only.n_with_observed_landing": {
+      "mean": 606.0,
+      "std": 0.0
+    },
+    "descriptive_only.n_no_recommendation_with_observed_landing": {
+      "mean": 7.3,
+      "std": 1.4181364924121764
+    }
   },
-  "abstention_rate": 0.020432692307692308,
-  "abstention_by_severity": {
-    "critical": 0.06363636363636363,
-    "high": 0.0196078431372549,
-    "low": 0.016304347826086956,
-    "medium": 0.012145748987854251,
-    "unknown": 0.0
-  },
-  "mean_options": 15.62139423076923,
-  "mean_excluded_runway": 3.5,
-  "mean_excluded_far": 1.8810096153846154,
-  "same_as_nearest_baseline": 0.38822115384615385,
-  "rho_changes_advice_fast_vs_slow": 0.09254807692307693,
-  "compute_ms_mean": 1.852355769230769,
-  "descriptive_only": {
-    "advisory_matches_observed_landing": 0.3448844884488449,
-    "baseline_matches_observed_landing": 0.09900990099009901,
-    "n_with_observed_landing": 606
-  },
-  "mean_switches_without_hysteresis": 1.3725961538461537,
-  "mean_switches_with_hysteresis": 0.8269230769230769,
-  "mean_replay_steps": 24.33533653846154
+  "per_seed": {
+    "0": {
+      "flights": 832,
+      "recommendation_kind": {
+        "divert": 586,
+        "continue": 229,
+        "no_recommendation": 17
+      },
+      "abstention_rate": 0.020432692307692308,
+      "abstention_by_severity": {
+        "critical": 0.06363636363636363,
+        "high": 0.0196078431372549,
+        "low": 0.016304347826086956,
+        "medium": 0.012145748987854251,
+        "unknown": 0.0
+      },
+      "mean_options": 15.62139423076923,
+      "mean_excluded_runway": 3.5,
+      "mean_excluded_far": 1.8810096153846154,
+      "same_as_nearest_baseline": 0.42427884615384615,
+      "rho_changes_advice_fast_vs_slow": 0.09254807692307693,
+      "compute_ms_mean": 17.62576923076923,
+      "descriptive_only": {
+        "advisory_matches_observed_landing": 0.33993399339933994,
+        "baseline_matches_observed_landing": 0.15181518151815182,
+        "always_continue_matches_observed_landing": 0.48514851485148514,
+        "n_with_observed_landing": 606,
+        "n_no_recommendation_with_observed_landing": 7
+      },
+      "mean_switches_without_hysteresis": 1.3725961538461537,
+      "mean_switches_with_hysteresis": 0.8269230769230769,
+      "mean_replay_steps": 24.33533653846154
+    },
+    "1": {
+      "flights": 832,
+      "recommendation_kind": {
+        "divert": 589,
+        "continue": 222,
+        "no_recommendation": 21
+      },
+      "abstention_rate": 0.025240384615384616,
+      "abstention_by_severity": {
+        "critical": 0.09836065573770492,
+        "high": 0.01809954751131222,
+        "low": 0.011363636363636364,
+        "medium": 0.01327433628318584,
+        "unknown": 0.0
+      },
+      "mean_options": 15.62139423076923,
+      "mean_excluded_runway": 3.5,
+      "mean_excluded_far": 2.03125,
+      "same_as_nearest_baseline": 0.4206730769230769,
+      "rho_changes_advice_fast_vs_slow": 0.09375,
+      "compute_ms_mean": 17.58780048076923,
+      "descriptive_only": {
+        "advisory_matches_observed_landing": 0.3250825082508251,
+        "baseline_matches_observed_landing": 0.15181518151815182,
+        "always_continue_matches_observed_landing": 0.48514851485148514,
+        "n_with_observed_landing": 606,
+        "n_no_recommendation_with_observed_landing": 9
+      },
+      "mean_switches_without_hysteresis": 1.3701923076923077,
+      "mean_switches_with_hysteresis": 0.8677884615384616,
+      "mean_replay_steps": 24.33533653846154
+    },
+    "2": {
+      "flights": 832,
+      "recommendation_kind": {
+        "divert": 602,
+        "continue": 214,
+        "no_recommendation": 16
+      },
+      "abstention_rate": 0.019230769230769232,
+      "abstention_by_severity": {
+        "critical": 0.05042016806722689,
+        "high": 0.018604651162790697,
+        "low": 0.006329113924050633,
+        "medium": 0.011673151750972763,
+        "unknown": 0.024096385542168676
+      },
+      "mean_options": 15.62139423076923,
+      "mean_excluded_runway": 3.5,
+      "mean_excluded_far": 2.0841346153846154,
+      "same_as_nearest_baseline": 0.42788461538461536,
+      "rho_changes_advice_fast_vs_slow": 0.09735576923076923,
+      "compute_ms_mean": 17.629110576923075,
+      "descriptive_only": {
+        "advisory_matches_observed_landing": 0.3217821782178218,
+        "baseline_matches_observed_landing": 0.15181518151815182,
+        "always_continue_matches_observed_landing": 0.48514851485148514,
+        "n_with_observed_landing": 606,
+        "n_no_recommendation_with_observed_landing": 7
+      },
+      "mean_switches_without_hysteresis": 1.4759615384615385,
+      "mean_switches_with_hysteresis": 0.8822115384615384,
+      "mean_replay_steps": 24.33533653846154
+    },
+    "3": {
+      "flights": 832,
+      "recommendation_kind": {
+        "divert": 586,
+        "continue": 227,
+        "no_recommendation": 19
+      },
+      "abstention_rate": 0.02283653846153846,
+      "abstention_by_severity": {
+        "critical": 0.05223880597014925,
+        "high": 0.028985507246376812,
+        "low": 0.005917159763313609,
+        "medium": 0.01968503937007874,
+        "unknown": 0.0
+      },
+      "mean_options": 15.62139423076923,
+      "mean_excluded_runway": 3.5,
+      "mean_excluded_far": 2.0072115384615383,
+      "same_as_nearest_baseline": 0.4254807692307692,
+      "rho_changes_advice_fast_vs_slow": 0.09375,
+      "compute_ms_mean": 16.61044471153846,
+      "descriptive_only": {
+        "advisory_matches_observed_landing": 0.3333333333333333,
+        "baseline_matches_observed_landing": 0.15181518151815182,
+        "always_continue_matches_observed_landing": 0.48514851485148514,
+        "n_with_observed_landing": 606,
+        "n_no_recommendation_with_observed_landing": 7
+      },
+      "mean_switches_without_hysteresis": 1.3473557692307692,
+      "mean_switches_with_hysteresis": 0.8509615384615384,
+      "mean_replay_steps": 24.33533653846154
+    },
+    "4": {
+      "flights": 832,
+      "recommendation_kind": {
+        "divert": 584,
+        "continue": 228,
+        "no_recommendation": 20
+      },
+      "abstention_rate": 0.02403846153846154,
+      "abstention_by_severity": {
+        "critical": 0.06956521739130435,
+        "high": 0.020202020202020204,
+        "low": 0.0056179775280898875,
+        "medium": 0.008264462809917356,
+        "unknown": 0.050505050505050504
+      },
+      "mean_options": 15.62139423076923,
+      "mean_excluded_runway": 3.5,
+      "mean_excluded_far": 1.9867788461538463,
+      "same_as_nearest_baseline": 0.43149038461538464,
+      "rho_changes_advice_fast_vs_slow": 0.09134615384615384,
+      "compute_ms_mean": 16.669519230769232,
+      "descriptive_only": {
+        "advisory_matches_observed_landing": 0.3432343234323432,
+        "baseline_matches_observed_landing": 0.15181518151815182,
+        "always_continue_matches_observed_landing": 0.48514851485148514,
+        "n_with_observed_landing": 606,
+        "n_no_recommendation_with_observed_landing": 7
+      },
+      "mean_switches_without_hysteresis": 1.3413461538461537,
+      "mean_switches_with_hysteresis": 0.8149038461538461,
+      "mean_replay_steps": 24.33533653846154
+    },
+    "5": {
+      "flights": 832,
+      "recommendation_kind": {
+        "divert": 602,
+        "continue": 209,
+        "no_recommendation": 21
+      },
+      "abstention_rate": 0.025240384615384616,
+      "abstention_by_severity": {
+        "critical": 0.08571428571428572,
+        "high": 0.029556650246305417,
+        "low": 0.0,
+        "medium": 0.011857707509881422,
+        "unknown": 0.0
+      },
+      "mean_options": 15.62139423076923,
+      "mean_excluded_runway": 3.5,
+      "mean_excluded_far": 2.1274038461538463,
+      "same_as_nearest_baseline": 0.43149038461538464,
+      "rho_changes_advice_fast_vs_slow": 0.109375,
+      "compute_ms_mean": 16.775540865384617,
+      "descriptive_only": {
+        "advisory_matches_observed_landing": 0.3217821782178218,
+        "baseline_matches_observed_landing": 0.15181518151815182,
+        "always_continue_matches_observed_landing": 0.48514851485148514,
+        "n_with_observed_landing": 606,
+        "n_no_recommendation_with_observed_landing": 10
+      },
+      "mean_switches_without_hysteresis": 1.3810096153846154,
+      "mean_switches_with_hysteresis": 0.8774038461538461,
+      "mean_replay_steps": 24.33533653846154
+    },
+    "6": {
+      "flights": 832,
+      "recommendation_kind": {
+        "divert": 606,
+        "continue": 209,
+        "no_recommendation": 17
+      },
+      "abstention_rate": 0.020432692307692308,
+      "abstention_by_severity": {
+        "critical": 0.05084745762711865,
+        "high": 0.018518518518518517,
+        "low": 0.011494252873563218,
+        "medium": 0.02040816326530612,
+        "unknown": 0.0
+      },
+      "mean_options": 15.62139423076923,
+      "mean_excluded_runway": 3.5,
+      "mean_excluded_far": 2.0889423076923075,
+      "same_as_nearest_baseline": 0.44711538461538464,
+      "rho_changes_advice_fast_vs_slow": 0.09495192307692307,
+      "compute_ms_mean": 15.838112980769232,
+      "descriptive_only": {
+        "advisory_matches_observed_landing": 0.3102310231023102,
+        "baseline_matches_observed_landing": 0.15181518151815182,
+        "always_continue_matches_observed_landing": 0.48514851485148514,
+        "n_with_observed_landing": 606,
+        "n_no_recommendation_with_observed_landing": 6
+      },
+      "mean_switches_without_hysteresis": 1.3521634615384615,
+      "mean_switches_with_hysteresis": 0.8846153846153846,
+      "mean_replay_steps": 24.33533653846154
+    },
+    "7": {
+      "flights": 832,
+      "recommendation_kind": {
+        "divert": 577,
+        "continue": 237,
+        "no_recommendation": 18
+      },
+      "abstention_rate": 0.021634615384615384,
+      "abstention_by_severity": {
+        "critical": 0.06611570247933884,
+        "high": 0.019138755980861243,
+        "low": 0.011235955056179775,
+        "medium": 0.01606425702811245,
+        "unknown": 0.0
+      },
+      "mean_options": 15.62139423076923,
+      "mean_excluded_runway": 3.5,
+      "mean_excluded_far": 1.9423076923076923,
+      "same_as_nearest_baseline": 0.4182692307692308,
+      "rho_changes_advice_fast_vs_slow": 0.08413461538461539,
+      "compute_ms_mean": 16.04033653846154,
+      "descriptive_only": {
+        "advisory_matches_observed_landing": 0.3316831683168317,
+        "baseline_matches_observed_landing": 0.15181518151815182,
+        "always_continue_matches_observed_landing": 0.48514851485148514,
+        "n_with_observed_landing": 606,
+        "n_no_recommendation_with_observed_landing": 7
+      },
+      "mean_switches_without_hysteresis": 1.3329326923076923,
+      "mean_switches_with_hysteresis": 0.8197115384615384,
+      "mean_replay_steps": 24.33533653846154
+    },
+    "8": {
+      "flights": 832,
+      "recommendation_kind": {
+        "divert": 584,
+        "continue": 228,
+        "no_recommendation": 20
+      },
+      "abstention_rate": 0.02403846153846154,
+      "abstention_by_severity": {
+        "critical": 0.09734513274336283,
+        "high": 0.018433179723502304,
+        "low": 0.005847953216374269,
+        "medium": 0.011152416356877323,
+        "unknown": 0.016129032258064516
+      },
+      "mean_options": 15.62139423076923,
+      "mean_excluded_runway": 3.5,
+      "mean_excluded_far": 1.9014423076923077,
+      "same_as_nearest_baseline": 0.43149038461538464,
+      "rho_changes_advice_fast_vs_slow": 0.10096153846153846,
+      "compute_ms_mean": 16.240300480769232,
+      "descriptive_only": {
+        "advisory_matches_observed_landing": 0.334983498349835,
+        "baseline_matches_observed_landing": 0.15181518151815182,
+        "always_continue_matches_observed_landing": 0.48514851485148514,
+        "n_with_observed_landing": 606,
+        "n_no_recommendation_with_observed_landing": 8
+      },
+      "mean_switches_without_hysteresis": 1.3473557692307692,
+      "mean_switches_with_hysteresis": 0.8353365384615384,
+      "mean_replay_steps": 24.33533653846154
+    },
+    "9": {
+      "flights": 832,
+      "recommendation_kind": {
+        "divert": 597,
+        "continue": 219,
+        "no_recommendation": 16
+      },
+      "abstention_rate": 0.019230769230769232,
+      "abstention_by_severity": {
+        "critical": 0.06451612903225806,
+        "high": 0.013888888888888888,
+        "low": 0.016666666666666666,
+        "medium": 0.004132231404958678,
+        "unknown": 0.014285714285714285
+      },
+      "mean_options": 15.62139423076923,
+      "mean_excluded_runway": 3.5,
+      "mean_excluded_far": 1.9639423076923077,
+      "same_as_nearest_baseline": 0.4170673076923077,
+      "rho_changes_advice_fast_vs_slow": 0.08653846153846154,
+      "compute_ms_mean": 13.974483173076923,
+      "descriptive_only": {
+        "advisory_matches_observed_landing": 0.3316831683168317,
+        "baseline_matches_observed_landing": 0.15181518151815182,
+        "always_continue_matches_observed_landing": 0.48514851485148514,
+        "n_with_observed_landing": 606,
+        "n_no_recommendation_with_observed_landing": 5
+      },
+      "mean_switches_without_hysteresis": 1.3677884615384615,
+      "mean_switches_with_hysteresis": 0.8545673076923077,
+      "mean_replay_steps": 24.33533653846154
+    }
+  }
 }
