@@ -96,6 +96,17 @@ def test_summary_counts_baseline_continue_as_landing_at_destination():
     assert d["always_continue_matches_observed_landing"] == 0.25   # flight 1 only
 
 
+def test_summary_never_counts_no_recommendation_as_match():
+    df = pd.DataFrame({
+        "recommendation": [NO_REC, "CONTINUE", "DIVERT:BBBB", "DIVERT:BBBB"],
+        "observed_destination": "DDDD", "observed_landing": ["DDDD", "DDDD", "BBBB", "CCCC"],
+        "baseline": "DIVERT:AAAA", "severity": "high", "rec_fast": "x", "rec_slow": "x",
+        "n_options": 1, "excl_runway": 0, "excl_far": 0, "compute_ms": 1.0})
+    d = summarise(df)["descriptive_only"]
+    assert d["advisory_matches_observed_landing"] == 0.5           # flights 2 and 3, out of all 4
+    assert d["n_no_recommendation_with_observed_landing"] == 1
+
+
 def test_switches_counter():
     assert switches(["A", "A", "B", "B", "A"]) == 2
     assert switches([]) == 0

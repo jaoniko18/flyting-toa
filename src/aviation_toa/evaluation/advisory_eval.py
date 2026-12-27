@@ -64,7 +64,9 @@ def run_advisory(cfg: dict, out: Path, seed: int = 0, with_replay: bool = True) 
 def summarise(df: pd.DataFrame) -> dict:
     kind = df["recommendation"].map(lambda r: "no_recommendation" if r == NO_REC else r.split(":")[0].lower())
     landed = df["observed_landing"].notna()
-    div_ap = df["recommendation"].str.removeprefix("DIVERT:")
+    # airport the advisory chose: CONTINUE means the planned destination; no recommendation stays as text,
+    # so it never matches a landing but the flight still counts in the total
+    adv_ap = df["recommendation"].str.removeprefix("DIVERT:").where(kind != "continue", df["observed_destination"])
     # airport the baseline chose: CONTINUE means the planned destination
     base_ap = df["baseline"].str.removeprefix("DIVERT:").where(df["baseline"] != "CONTINUE", df["observed_destination"])
     s = {
@@ -79,12 +81,12 @@ def summarise(df: pd.DataFrame) -> dict:
         "rho_changes_advice_fast_vs_slow": float((df["rec_fast"] != df["rec_slow"]).mean()),
         "compute_ms_mean": float(df["compute_ms"].mean()),
         "descriptive_only": {
-            "advisory_matches_observed_landing": float((div_ap[landed].where(kind[landed] == "divert",
-                                                       df["observed_destination"][landed]) == df["observed_landing"][landed]).mean()),
+            "advisory_matches_observed_landing": float((adv_ap[landed] == df["observed_landing"][landed]).mean()),
             "baseline_matches_observed_landing": float((base_ap[landed] == df["observed_landing"][landed]).mean()),
             "always_continue_matches_observed_landing": float((df["observed_destination"][landed]
                                                                == df["observed_landing"][landed]).mean()),
             "n_with_observed_landing": int(landed.sum()),
+            "n_no_recommendation_with_observed_landing": int((kind[landed] == "no_recommendation").sum()),
         },
     }
     if "switches_raw" in df:
