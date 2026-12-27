@@ -1,0 +1,8 @@
+# Exact versions the project was tested with (Python 3.12).
+numpy==2.5.5
+scipy==1.18.1
+pandas==3.1.2
+pyarrow==27.0.0
+PyYAML==6.0.5
+matplotlib==3.11.2
+pytest==9.2.0
