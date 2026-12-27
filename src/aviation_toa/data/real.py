@@ -81,8 +81,8 @@ def build_candidates(em: pd.DataFrame, ap: pd.DataFrame) -> pd.DataFrame:
 
 def build_fatigue() -> pd.DataFrame:
     s = pd.read_csv(RAW / "fatigue_at_work.csv", sep=";")
-    # Feeling of Fatigue Scale: 30 items scored 1-4 -> total FFS in [30, 120]; rescale to [0, 1].
-    s["fatigue"] = ((s["FFS"] - 30) / 90).clip(0, 1)
+    # Feeling of Fatigue Scale: 30 items scored 1-5 -> total FFS in [30, 150]; rescale to [0, 1].
+    s["fatigue"] = ((s["FFS"] - 30) / 120).clip(0, 1)
     return s[["case_id", "age", "job", "FFS", "fatigue"]]
 
 
