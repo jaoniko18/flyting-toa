@@ -67,9 +67,11 @@ def cmd_data(a):
 def cmd_advise(a):
     from .evaluation.advisory_eval import run_advisory
     t0 = time.time()
-    df = run_advisory(config(a), pathlib.Path(a.out), seed=a.seed, with_replay=not a.no_replay)
-    print(f"{len(df)} flights in {time.time() - t0:.1f}s -> {a.out}/ (per_flight.csv, summary.json)")
-    print(json.dumps(json.loads((pathlib.Path(a.out) / "summary.json").read_text()), indent=2))
+    df = run_advisory(config(a), pathlib.Path(a.out), seeds=a.seeds, with_replay=not a.no_replay)
+    print(f"{df['flight_id'].nunique()} flights x {len(a.seeds)} seeds in {time.time() - t0:.1f}s "
+          f"-> {a.out}/ (per_flight.csv, summary.json, meta.json)")
+    results = json.loads((pathlib.Path(a.out) / "summary.json").read_text())["results"]
+    print(pd.DataFrame(results).T.round(4).to_string())
 
 
 def cmd_figures(a):
@@ -108,7 +110,7 @@ def main(argv=None):
     v = sub.add_parser("advise", help="run the TOA-inspired landing advisory on every real 7700 flight")
     v.add_argument("--config", default=str(ROOT / "configs/default.yaml"))
     v.add_argument("--data", default="real", choices=["real"])
-    v.add_argument("--seed", type=int, default=0)
+    v.add_argument("--seeds", type=int, nargs="+", default=list(range(10)), help="one random severity draw per seed")
     v.add_argument("--out", default=str(ROOT / "reports/results/advisory"))
     v.add_argument("--no-replay", action="store_true", help="onset only, skip the minute-by-minute replay")
     v.set_defaults(func=cmd_advise)

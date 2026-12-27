@@ -1,9 +1,13 @@
-"""Run the advisory on every real 7700 flight (D11). Severity per flight is [synthetic] (seeded draw);
+"""Run the advisory on every real 7700 flight (D11). Severity per flight is [synthetic]: one random draw
+per seed, repeated for several seeds and reported as mean and standard deviation;
 agreement with the historically observed landing airport is DESCRIPTIVE only, not accuracy."""
 from __future__ import annotations
 
 import json
+import os
 import time
+from concurrent.futures import ProcessPoolExecutor
+from functools import partial
 from pathlib import Path
 
 import numpy as np
@@ -15,8 +19,11 @@ from ..data.real import RAW, load
 RHO_LEVELS = {"fast": 0.1, "typical": 0.25, "slow": 0.8}
 
 
-def run_advisory(cfg: dict, out: Path, seed: int = 0, with_replay: bool = True) -> pd.DataFrame:
-    out.mkdir(parents=True, exist_ok=True)
+MAX_WORKERS = 3   # each replay worker needs ~850 MB of memory
+
+
+def run_seed(seed: int, cfg: dict, with_replay: bool = True) -> pd.DataFrame:
+    """One severity draw: advise every flight once, one row per flight."""
     rng = np.random.default_rng(seed)
     em, ap = load("emergencies"), load("airports")
     wx = pd.read_csv(RAW.parent / "processed" / "weather.csv")
@@ -38,7 +45,7 @@ def run_advisory(cfg: dict, out: Path, seed: int = 0, with_replay: bool = True) 
         adv = {name: advise(opts, fam, sev, rho, cfg) for name, rho in RHO_LEVELS.items()}
         ms = (time.perf_counter() - t0) * 1000 / len(RHO_LEVELS)
         a = adv["typical"]
-        row = {"flight_id": f["flight_id"], "typecode": f["typecode"], "family": fam, "severity": sev,
+        row = {"seed": seed, "flight_id": f["flight_id"], "typecode": f["typecode"], "family": fam, "severity": sev,
                "problem": f["problem"], "n_options": a.n_options, "n_excluded": sum(a.excluded.values()),
                "excl_runway": a.excluded.get("runway_too_short", 0), "excl_far": a.excluded.get("too_far_for_severity", 0),
                "recommendation": a.recommendation, "score": a.score, "time_min": a.reasons.get("time_min"),
@@ -52,13 +59,35 @@ def run_advisory(cfg: dict, out: Path, seed: int = 0, with_replay: bool = True) 
             r = replay(tracks[f["flight_id"]], f, ap, w, sev, RHO_LEVELS["typical"], cfg)
             row.update(steps=len(r), switches_raw=switches(r["raw"]), switches_hysteresis=switches(r["held"]))
         rows.append(row)
-        if (k + 1) % 100 == 0:
-            print(f"{k + 1}/{len(em)} flights", flush=True)
-    df = pd.DataFrame(rows)
+    return pd.DataFrame(rows)
+
+
+def run_advisory(cfg: dict, out: Path, seeds=range(10), with_replay: bool = True) -> pd.DataFrame:
+    """Repeat run_seed for every seed (several at the same time) and save rows, summary and settings."""
+    out.mkdir(parents=True, exist_ok=True)
+    seeds, t0, parts = list(seeds), time.time(), []
+    workers = min(MAX_WORKERS, len(seeds), os.cpu_count() or 1)
+    with ProcessPoolExecutor(workers) as pool:
+        for seed, part in zip(seeds, pool.map(partial(run_seed, cfg=cfg, with_replay=with_replay), seeds)):
+            parts.append(part)
+            print(f"seed {seed} done ({len(parts)}/{len(seeds)})", flush=True)
+    df = pd.concat(parts, ignore_index=True)
     df.to_csv(out / "per_flight.csv", index=False)
-    summary = summarise(df)
-    (out / "summary.json").write_text(json.dumps(summary, indent=2, default=float))
+    (out / "summary.json").write_text(json.dumps(summarise_seeds(df), indent=2, default=float))
+    (out / "meta.json").write_text(json.dumps({"config": cfg, "seeds": seeds, "rho_levels": RHO_LEVELS,
+                                               "with_replay": with_replay, "flights": int(df["flight_id"].nunique()),
+                                               "seconds": round(time.time() - t0, 1)}, indent=2))
     return df
+
+
+def summarise_seeds(df: pd.DataFrame) -> dict:
+    """Mean and (sample) standard deviation of every result over the seeds, plus each seed's own results."""
+    per_seed = {int(s): summarise(g) for s, g in df.groupby("seed")}
+    table = pd.json_normalize(list(per_seed.values()))
+    std = table.std() if len(table) > 1 else table.iloc[0] * 0
+    return {"seeds": list(per_seed),
+            "results": {c: {"mean": table[c].mean(), "std": std[c]} for c in table},
+            "per_seed": per_seed}
 
 
 def summarise(df: pd.DataFrame) -> dict:
@@ -71,7 +100,7 @@ def summarise(df: pd.DataFrame) -> dict:
     base_ap = df["baseline"].str.removeprefix("DIVERT:").where(df["baseline"] != "CONTINUE", df["observed_destination"])
     s = {
         "flights": len(df),
-        "recommendation_kind": kind.value_counts().to_dict(),
+        "recommendation_kind": {k: int((kind == k).sum()) for k in ("divert", "continue", "no_recommendation")},
         "abstention_rate": float((df["recommendation"] == NO_REC).mean()),
         "abstention_by_severity": df.groupby("severity")["recommendation"].apply(lambda r: float((r == NO_REC).mean())).to_dict(),
         "mean_options": float(df["n_options"].mean()),

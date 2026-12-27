@@ -3,7 +3,7 @@ import pandas as pd
 import pytest
 
 from aviation_toa.advisory import NO_REC, advise, nearest_feasible, options, replay, switches, weather_level
-from aviation_toa.evaluation.advisory_eval import summarise
+from aviation_toa.evaluation.advisory_eval import summarise, summarise_seeds
 
 # Tiny world on the equator: 1 degree of longitude ~ 111 km.
 AIRPORTS = pd.DataFrame({
@@ -105,6 +105,19 @@ def test_summary_never_counts_no_recommendation_as_match():
     d = summarise(df)["descriptive_only"]
     assert d["advisory_matches_observed_landing"] == 0.5           # flights 2 and 3, out of all 4
     assert d["n_no_recommendation_with_observed_landing"] == 1
+
+
+def test_seed_summary_gives_mean_and_std():
+    df = pd.DataFrame({
+        "seed": [0, 0, 1, 1], "recommendation": ["CONTINUE", "CONTINUE", "CONTINUE", "DIVERT:BBBB"],
+        "observed_destination": "DDDD", "observed_landing": "DDDD",
+        "baseline": "CONTINUE", "severity": "high", "rec_fast": "x", "rec_slow": "x",
+        "n_options": 1, "excl_runway": 0, "excl_far": 0, "compute_ms": 1.0})
+    s = summarise_seeds(df)
+    assert s["seeds"] == [0, 1]
+    adv = s["results"]["descriptive_only.advisory_matches_observed_landing"]   # 1.0 and 0.5
+    assert adv["mean"] == pytest.approx(0.75) and adv["std"] == pytest.approx(np.std([1.0, 0.5], ddof=1))
+    assert s["results"]["descriptive_only.baseline_matches_observed_landing"] == {"mean": 1.0, "std": 0.0}
 
 
 def test_switches_counter():
