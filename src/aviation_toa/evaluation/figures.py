@@ -139,8 +139,8 @@ def fig_hysteresis(per_flight: pd.DataFrame, out: Path):
     ax.xaxis.grid(True, color=GRID, lw=0.8)
     ax.set_axisbelow(True)
     ax.set_title("Advice changes per flight while replaying the real track", loc="left")
-    return _save(fig, out, "advisory_hysteresis.png", f"Mean over 832 flights x {per_flight['seed'].nunique()} severity draws, "
-                 "re-advised every minute for up to 30 minutes.")
+    return _save(fig, out, "advisory_hysteresis.png", f"Mean over {per_flight['switches_raw'].count():,} replays of flights with an expert "
+                 f"({per_flight['seed'].nunique()} seeds), re-advised every minute for up to 30 minutes.")
 
 
 def fig_timeline(cfg: dict, out: Path, seed=7, load_n=15, pool=10):

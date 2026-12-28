@@ -124,7 +124,13 @@
     "typical": 0.25,
     "slow": 0.8
   },
+  "part_a": {
+    "method": "adaptive",
+    "group_size": 30,
+    "experts": 30,
+    "fatigue": "medium"
+  },
   "with_replay": true,
   "flights": 832,
-  "seconds": 2149.4
+  "seconds": 2281.4
 }

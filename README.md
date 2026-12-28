@@ -43,7 +43,7 @@ The data is not in the repository (OpenSky license). Choose one:
 ```bash
 .venv/bin/python -m pytest -q                       # all tests
 .venv/bin/python -m aviation_toa.cli experiment     # part A, real data: 27 configs x 10 seeds x 5 methods
-.venv/bin/python -m aviation_toa.cli advise         # part B: 832 real flights x 10 severity draws (~40 min; ~3 GB of memory)
+.venv/bin/python -m aviation_toa.cli advise         # part B: 832 real flights x 10 seeds, matched by part A first (~40 min; ~3 GB of memory)
 .venv/bin/python -m aviation_toa.cli figures        # charts + visual demo -> reports/figures/
 .venv/bin/python -m aviation_toa.cli animate        # animated GIFs: allocation race, advisory along a real track
 ```
@@ -65,20 +65,37 @@ Expected result at heavy load (30 emergencies, mean of 90 runs per method):
 `milp` reached the same cost as `adaptive` in every decision we compared (3,520); when several experts are equally good it may pick another one.
 
 ### Part B output: `reports/results/advisory/`
-`per_flight.csv` (one row per flight and seed: options, exclusions, goal scores, recommendation, nearest-airport
-baseline, switches with/without hysteresis), `summary.json` (mean and standard deviation over the 10 draws, and each
-draw's own results), `meta.json` (settings and seeds).
+Part B uses the output of part A. For each seed, the 832 flights are shuffled and split into 27 groups of 30 and one
+of 22. Part A (`adaptive`, 30 experts, medium fatigue) matches each group. Part B then advises each flight with the same
+severity and with the rho (reaction speed) of its matched expert, as part A estimated it at the moment of the match.
+A flight without an expert gets no recommendation (`NO_EXPERT`); it stays in the total and never counts as a match.
+
+`per_flight.csv` (one row per flight and seed: group, severity, matched expert, rho, waiting time, options, exclusions,
+goal scores, recommendation, nearest-airport baseline, switches with/without hysteresis), `summary.json` (mean and
+standard deviation over the 10 seeds, and each seed's own results), `meta.json` (settings and seeds).
 Every recommendation is marked `simulation_only`; agreement with the real landing airport is descriptive only.
 
-Expected result (606 flights with a known landing airport, mean ± standard deviation over 10 draws):
+Expected result (606 flights with a known landing airport, mean ± standard deviation over 10 seeds):
 
 | rule | same airport as the real landing |
 |---|---|
-| our advisory | 199.6 ± 5.9 (32.9%) |
+| our advisory | 196.7 ± 8.4 (32.5%) |
 | nearest airport | 92 (15.2%) |
 | always continue to the destination | 294 (48.5%) |
 
-Advice changes per flight during the replay: 1.37 ± 0.04 without hysteresis, 0.85 ± 0.03 with it.
+Advice changes per flight during the replay: 1.37 ± 0.03 without hysteresis, 0.85 ± 0.02 with it.
+
+Per seed, out of 832 flights:
+
+| result | mean ± standard deviation |
+|---|---|
+| no expert (part A) | 1.1 ± 1.4 |
+| no suitable airport (part B) | 20.1 ± 2.1 |
+| average wait for an expert, from onset to match | 12.5 ± 6.9 s |
+| advice differs from the one with a typical expert (rho = 0.25) | 2.5 ± 0.5 flights (0.3%) |
+
+The matched expert's rho rarely changes the advice at the emergency onset: in part A the values stay close to 0.25
+(mean 0.28, range 0.23 to 0.44).
 
 ## Methods (Algorithm A)
 | name | description |

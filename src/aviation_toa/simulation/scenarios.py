@@ -32,7 +32,11 @@ class Scenario:
         return copy.deepcopy(self)
 
 
-def generate_scenario(n_emergencies: int, n_operators: int, fatigue_level: str, seed: int, cfg: dict) -> Scenario:
+def generate_scenario(n_emergencies: int, n_operators: int, fatigue_level: str, seed: int, cfg: dict,
+                      flights=None) -> Scenario:
+    """`flights` (optional): table with exactly these real flights to use, instead of a random sample."""
+    if flights is not None and len(flights) != n_emergencies:
+        raise ValueError(f"expected {n_emergencies} flights, got {len(flights)}")
     rng = np.random.default_rng(seed)
     ops = generate_operators(n_operators, fatigue_level, cfg, rng)
     sev_names = list(cfg["severity_distribution"].keys())
@@ -40,8 +44,8 @@ def generate_scenario(n_emergencies: int, n_operators: int, fatigue_level: str, 
     fam_names = list(cfg["aircraft_families"].keys())
     fam_p = np.array(list(cfg["aircraft_families"].values()), dtype=float)
     times = np.sort(rng.uniform(0, cfg["window_s"], size=n_emergencies))
-    real = None
-    if cfg.get("flight_source") == "opensky":  # real 7700 flights, re-timed into the window [synthetic timing]
+    real = flights
+    if real is None and cfg.get("flight_source") == "opensky":  # real 7700 flights, re-timed into the window [synthetic timing]
         from ..data.real import load
         fl = load("emergencies")
         real = fl.iloc[rng.choice(len(fl), size=n_emergencies, replace=False)]

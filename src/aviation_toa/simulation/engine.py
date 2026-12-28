@@ -42,6 +42,7 @@ def run(scenario: Scenario, method: str, cfg: dict) -> RunResult:
     rec = {e.emergency_id: {"severity": e.severity_level, "onset_s": e.event_time_s,
                             "deadline_s": e.response_deadline_s, "family": e.aircraft_family,
                             "assigned_s": None, "assistance_start_s": None, "operator_id": None,
+                            "rho_at_match": None,   # the expert's rho when matched, before later updates
                             "outcome": "waiting"} for e in sc.emergencies}
     heap, seq = [], 0
 
@@ -105,7 +106,8 @@ def run(scenario: Scenario, method: str, cfg: dict) -> RunResult:
             o.busy_until_s = end
             o.n_assignments += 1
             o.history.append({"emergency_id": eid, "assigned_s": now, "latency_s": lat, "end_s": end})
-            rec[eid].update(assigned_s=now, assistance_start_s=start, operator_id=oid, outcome="in_progress")
+            rec[eid].update(assigned_s=now, assistance_start_s=start, operator_id=oid, outcome="in_progress",
+                            rho_at_match=o.rho)
             push(end, RELEASE, oid)
     res.end_time_s = now
     res.operators = list(ops.values())
