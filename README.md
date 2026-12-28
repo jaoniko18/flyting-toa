@@ -15,6 +15,19 @@ python3 -m venv .venv
 .venv/bin/python -m aviation_toa.cli demo --seed 42 --load 30 --pool 10 --fatigue high
 ```
 
+Expected output (main columns; printed on the screen, not saved to a file).
+The screen shows the raw column names and a few more columns.
+
+| method | planes helped (of 30) | planes that ran out of time | critical planes helped in time (of 2) | workload unevenness (CV) |
+|---|---|---|---|---|
+| `adaptive` (ours) | 23 | 7 | 0 | 0.826 |
+| `milp` | 23 | 7 | 0 | 0.826 |
+| `first_available` | 22 | 8 | 1 | 0.865 |
+| `fifo_fastest` | 22 | 8 | 0 | 0.800 |
+| `severity_first` | 23 | 7 | 0 | 0.850 |
+
+This is a single random scenario, so it does not show which method is better.
+
 Synthetic data is used only for this demo and for the tests.
 
 ## Get the real data (once)
