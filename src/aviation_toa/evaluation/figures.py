@@ -83,6 +83,32 @@ def fig_load_curve(summary_by_load: pd.DataFrame, out: Path, tag: str):
     return _save(fig, out, f"load_curve_{tag}.png", "Lower is better. Mean over pools 10/30/50, 3 fatigue levels, 10 seeds. Ours and most-urgent-first overlap.")
 
 
+def fig_critical_by_experts(runs: pd.DataFrame, out: Path):
+    """Part A, 30 emergencies: critical planes helped in time, per number of experts and method."""
+    d = runs[(runs["variant"] == "default") & (runs["load"] == 30)]
+    t = 100 * d.groupby(["pool", "method"])["critical_covered_before_deadline_rate"].mean().unstack()
+    n = int(d.groupby(["pool", "method"]).size().max())
+    fig, ax = plt.subplots(figsize=(9, 4.4))
+    x = np.arange(len(t))
+    for k, m in enumerate(["adaptive", "severity_first", "fifo_fastest", "first_available"]):
+        pos = x + (k - 1.5) * 0.2
+        ax.bar(pos, t[m], 0.2, color=COLOR[m], edgecolor="white", lw=2, label=LABEL[m])
+        for xi, v in zip(pos, t[m]):
+            ax.text(xi, v + 1, f"{v:.1f}", ha="center", fontsize=8.5, color=INK)
+    ax.set_xticks(x, t.index)
+    ax.set_xlabel("Number of experts")
+    ax.set_ylabel("Critical aircraft helped in time (%)")
+    ax.set_ylim(0, 108)
+    ax.set_yticks(range(0, 101, 20))
+    ax.yaxis.grid(True, color=GRID, lw=0.8)
+    ax.set_axisbelow(True)
+    ax.legend(frameon=False, fontsize=8.5, ncol=4, loc="lower left", bbox_to_anchor=(-0.01, 1.0))
+    ax.set_title("Critical aircraft helped in time, 30 emergencies in 30 minutes", loc="left", pad=28)
+    return _save(fig, out, "critical_by_experts.png",
+                 f"Higher is better. Each bar = mean of {n} runs (3 fatigue levels x 10 seeds), real flights. "
+                 "Severity, ratings, latency, timing and deadlines are synthetic. Simulation only.")
+
+
 def _advisory_onset(cfg, sev_seed=0):
     rng = np.random.default_rng(sev_seed)
     em, ap = load("emergencies"), load("airports")
@@ -127,15 +153,17 @@ def fig_advisory_fix(cfg: dict, out: Path):
 
 
 def fig_hysteresis(per_flight: pd.DataFrame, out: Path):
-    vals = {"Without hysteresis": per_flight["switches_raw"].mean(),
-            "With hysteresis (δ = 0.1)": per_flight["switches_hysteresis"].mean()}
-    fig, ax = plt.subplots(figsize=(6, 2.4))
+    vals = {"Without the 0.1 rule": per_flight["switches_raw"].mean(),
+            "With the 0.1 rule": per_flight["switches_hysteresis"].mean()}
+    fig, ax = plt.subplots(figsize=(6, 2.7))
+    fig.subplots_adjust(bottom=0.2)   # room for the axis name above the note
     y = [1, 0]
     ax.barh(y, list(vals.values()), color=[BEFORE, COLOR["adaptive"]], height=0.55, edgecolor="white", lw=2)
     for yi, v in zip(y, vals.values()):
         ax.text(v, yi, f" {v:.2f}", va="center", fontsize=9.5, color=INK)
     ax.set_yticks(y, list(vals))
     ax.set_xlim(0, max(vals.values()) * 1.3)
+    ax.set_xlabel("Average recommendation changes per flight")
     ax.xaxis.grid(True, color=GRID, lw=0.8)
     ax.set_axisbelow(True)
     ax.set_title("Advice changes per flight while replaying the real track", loc="left")
@@ -244,6 +272,9 @@ def make_all(cfg: dict, root: Path) -> list[Path]:
     if p.exists():
         s = pd.read_csv(p)
         made += [fig_methods(s, out, "real"), fig_load_curve(s, out, "real")]
+    p = root / "reports" / "results" / "real" / "runs.csv"
+    if p.exists():
+        made.append(fig_critical_by_experts(pd.read_csv(p), out))
     pf = root / "reports" / "results" / "advisory" / "per_flight.csv"
     if pf.exists():
         made.append(fig_hysteresis(pd.read_csv(pf), out))
